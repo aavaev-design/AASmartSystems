@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<title>AASmartSystem — Intelligent Orchestration</title>
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+		*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+		html, body {
+			width: 100%;
+			min-height: 100%;
+			background: #02040a;
+			overflow-x: hidden;
+			font-family: 'Geist', system-ui, sans-serif;
+			color: #e2e8f0;
+		}
+
+		:root {
+			--color-heading: #ffffff;
+			--color-accent: #00e5ff;
+			--color-body: #a0aec0;
+			--color-label: #4fd1c5;
+		}
+
+		canvas {
+			position: fixed;
+			top: 0; left: 0;
+			width: 100vw; height: 100vh;
+			z-index: 0;
+		}
+
+		#scroll-container {
+			position: relative;
+			z-index: 1;
+			pointer-events: none;
+			will-change: transform;
+		}
+
+		.section {
+			position: relative;
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 80px 40px;
+			pointer-events: none;
+		}
+
+		.section * { pointer-events: auto; }
+
+		.hero {
+			min-height: 110vh;
+			flex-direction: column;
+			gap: 20px;
+			text-align: center;
+			justify-content: flex-start;
+			padding-top: 12vh;
+		}
+
+		.hero-tag {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			opacity: 0;
+			transform: translateY(30px);
+			color: var(--color-label);
+			font-weight: 500;
+			text-shadow: 0 1px 16px rgba(0,229,255,0.4);
+		}
+
+		.hero h1 {
+			font-size: clamp(48px, 8vw, 110px);
+			font-weight: 600;
+			line-height: 1.05;
+			letter-spacing: -2px;
+			opacity: 0;
+			transform: translateY(40px);
+			color: var(--color-heading);
+			text-shadow: 0 2px 30px rgba(0,0,0,0.8), 0 0px 80px rgba(0,229,255,0.2);
+		}
+
+		.hero h1 em {
+			font-style: normal;
+			color: var(--color-accent);
+			text-shadow: 0 0 30px rgba(0,229,255,0.4), 0 0 60px rgba(0,229,255,0.2);
+		}
+
+		.hero-sub {
+			font-size: clamp(16px, 1.5vw, 20px);
+			line-height: 1.7;
+			max-width: 600px;
+			opacity: 0;
+			transform: translateY(30px);
+			color: var(--color-body);
+			font-weight: 300;
+			margin-top: 10px;
+		}
+
+		.scroll-hint {
+			position: relative;
+			margin-top: auto;
+			margin-bottom: 12vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 12px;
+			opacity: 0;
+			transform: translateY(0);
+		}
+
+		html { scroll-snap-type: y proximity; }
+		.section { scroll-snap-align: start; }
+
+		.scroll-hint span {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 10px;
+			letter-spacing: 3px;
+			text-transform: uppercase;
+			color: var(--color-label);
+			text-shadow: 0 1px 12px rgba(0,0,0,0.7), 0 0 24px rgba(0,229,255,0.5);
+		}
+
+		.scroll-line {
+			width: 1px;
+			height: 60px;
+			background: linear-gradient(to bottom, var(--color-accent), transparent);
+			animation: scrollPulse 2s ease-in-out infinite;
+			box-shadow: 0 0 10px var(--color-accent);
+		}
+
+		@keyframes scrollPulse {
+			0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+			50% { opacity: 1; transform: scaleY(1); }
+		}
+
+		.manifesto { flex-direction: column; gap: 40px; text-align: center; }
+
+		.manifesto-label {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			color: var(--color-label);
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		.manifesto h2 {
+			font-size: clamp(28px, 4vw, 56px);
+			font-weight: 500;
+			line-height: 1.3;
+			max-width: 900px;
+			opacity: 0;
+			transform: translateY(40px);
+			color: var(--color-heading);
+			letter-spacing: -1px;
+			text-shadow: 0 2px 30px rgba(0,0,0,0.7);
+		}
+
+		.manifesto h2 em {
+			font-style: normal;
+			color: var(--color-accent);
+			text-shadow: 0 0 25px rgba(0,229,255,0.3);
+		}
+
+		.pillars { flex-direction: column; gap: 60px; }
+
+		.pillars-header { text-align: center; opacity: 0; transform: translateY(20px); }
+		.pillars-header span {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			color: var(--color-label);
+		}
+
+		.pillar-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 30px;
+			max-width: 1000px;
+			width: 100%;
+		}
+
+		@media (max-width: 768px) {
+			.pillar-grid { grid-template-columns: 1fr; max-width: 400px; }
+		}
+
+		.pillar-card {
+			border: 1px solid rgba(79, 209, 197, 0.15);
+			border-radius: 12px;
+			padding: 40px 30px;
+			background: rgba(2, 6, 23, 0.6);
+			backdrop-filter: blur(20px);
+			opacity: 0;
+			transform: translateY(40px);
+			transition: border-color 0.4s, background 0.4s, transform 0.4s;
+			box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+		}
+
+		.pillar-card:hover {
+			border-color: rgba(0, 229, 255, 0.4);
+			background: rgba(10, 20, 35, 0.7);
+			transform: translateY(35px); /* Less translate on hover relative to the initial 40px */
+		}
+
+		.pillar-num {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 12px;
+			letter-spacing: 2px;
+			color: var(--color-accent);
+			margin-bottom: 20px;
+			font-weight: 600;
+		}
+
+		.pillar-card h3 {
+			font-size: 24px;
+			font-weight: 500;
+			margin-bottom: 16px;
+			color: var(--color-heading);
+			letter-spacing: -0.5px;
+		}
+
+		.pillar-card p {
+			font-size: 14px;
+			line-height: 1.8;
+			color: var(--color-body);
+			font-weight: 300;
+		}
+
+		.stats-section { flex-direction: column; gap: 60px; text-align: center; }
+
+		.stats-label {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			letter-spacing: 4px;
+			text-transform: uppercase;
+			color: var(--color-label);
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		.stats-grid { display: flex; gap: 80px; flex-wrap: wrap; justify-content: center; }
+
+		.stat-item { opacity: 0; transform: translateY(30px); text-align: center; }
+
+		.stat-num {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: clamp(40px, 6vw, 72px);
+			font-weight: 700;
+			color: var(--color-accent);
+			line-height: 1;
+			text-shadow: 0 0 24px rgba(0,229,255,0.4), 0 0 40px rgba(0,229,255,0.15);
+			margin-bottom: 12px;
+		}
+
+		.stat-unit {
+			font-size: 15px;
+			letter-spacing: 1px;
+			color: var(--color-body);
+			font-weight: 400;
+		}
+
+		.quote-section { flex-direction: column; gap: 30px; text-align: center; min-height: 80vh; }
+
+		.quote-section blockquote {
+			font-size: clamp(24px, 3.5vw, 42px);
+			font-weight: 400;
+			line-height: 1.4;
+			max-width: 800px;
+			color: var(--color-heading);
+			opacity: 0;
+			transform: translateY(40px);
+			text-shadow: 0 2px 30px rgba(0,0,0,0.8);
+			letter-spacing: -0.5px;
+		}
+
+		.quote-attr {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 12px;
+			letter-spacing: 2px;
+			text-transform: uppercase;
+			color: var(--color-label);
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		.cta-section {
+			flex-direction: column;
+			gap: 30px;
+			text-align: center;
+			align-items: center;
+			justify-content: center;
+			min-height: 100vh;
+			padding: 0 40px;
+			margin-bottom: 0;
+		}
+
+		.cta-section h2 {
+			font-size: clamp(36px, 5vw, 64px);
+			font-weight: 600;
+			line-height: 1.2;
+			opacity: 0;
+			transform: translateY(30px);
+			letter-spacing: -1.5px;
+		}
+
+		.cta-section h2 em {
+			font-style: normal;
+			color: var(--color-accent);
+			text-shadow: 0 0 30px rgba(0,229,255,0.4);
+		}
+
+		.cta-sub {
+			font-size: 16px;
+			color: var(--color-body);
+			max-width: 480px;
+			line-height: 1.7;
+			font-weight: 300;
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		.cta-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			padding: 16px 40px;
+			border: 1px solid rgba(0, 229, 255, 0.4);
+			border-radius: 4px;
+			background: rgba(0, 229, 255, 0.1);
+			color: var(--color-heading);
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 13px;
+			font-weight: 600;
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			text-decoration: none;
+			cursor: pointer;
+			transition: all 0.4s;
+			opacity: 0;
+			transform: translateY(20px);
+			backdrop-filter: blur(10px);
+			box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+		}
+
+		.cta-btn:hover {
+			background: rgba(0, 229, 255, 0.2);
+			border-color: var(--color-accent);
+			transform: translateY(-2px) !important;
+			box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+			color: #fff;
+		}
+
+		.footer { min-height: 0; padding: 0; display: none; }
+
+		.site-footer {
+			position: relative;
+			z-index: 2;
+			border-top: 1px solid rgba(79, 209, 197, 0.1);
+			background: #02040a;
+			padding: 80px 40px 40px;
+			margin-top: 0;
+		}
+
+		.site-footer-inner {
+			max-width: 1100px;
+			margin: 0 auto;
+			display: grid;
+			grid-template-columns: 1.5fr 1fr 1fr 1fr;
+			gap: 50px;
+		}
+
+		@media (max-width: 768px) {
+			.site-footer-inner { grid-template-columns: 1fr 1fr; gap: 40px; }
+		}
+		@media (max-width: 480px) {
+			.site-footer-inner { grid-template-columns: 1fr; }
+		}
+
+		.sf-brand { display: flex; flex-direction: column; gap: 16px; }
+
+		.sf-brand-name {
+			font-size: 24px;
+			font-weight: 600;
+			color: var(--color-heading);
+			letter-spacing: -0.5px;
+		}
+
+		.sf-brand-desc {
+			font-size: 13px;
+			line-height: 1.8;
+			color: var(--color-body);
+			font-weight: 300;
+			max-width: 280px;
+		}
+
+		.sf-col-title {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			letter-spacing: 3px;
+			text-transform: uppercase;
+			color: var(--color-label);
+			margin-bottom: 24px;
+			font-weight: 500;
+		}
+
+		.sf-col a {
+			display: block;
+			font-size: 13px;
+			color: var(--color-body);
+			text-decoration: none;
+			margin-bottom: 12px;
+			transition: color 0.3s;
+			font-weight: 400;
+		}
+		.sf-col a:hover { color: var(--color-accent); }
+
+		.sf-bottom {
+			max-width: 1100px;
+			margin: 60px auto 0;
+			padding-top: 30px;
+			border-top: 1px solid rgba(79, 209, 197, 0.1);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 16px;
+		}
+
+		.sf-copy {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			color: rgba(160, 174, 192, 0.6);
+			letter-spacing: 0.5px;
+		}
+
+		.sf-socials { display: flex; gap: 24px; }
+		.sf-socials a {
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 11px;
+			color: var(--color-body);
+			text-decoration: none;
+			letter-spacing: 1px;
+			text-transform: uppercase;
+			transition: color 0.3s;
+		}
+		.sf-socials a:hover { color: var(--color-accent); }
+
+		/* Nav, Settings, and Utilities (adapted from template) */
+		.nav-float {
+			position: fixed; top: 24px; left: 0; right: 0;
+			display: flex; justify-content: space-between; align-items: center;
+			padding: 0 40px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+		}
+		.nav-float.visible { opacity: 1; }
+		.nav-logo { font-size: 20px; font-weight: 600; color: var(--color-heading); letter-spacing: -0.5px; pointer-events: auto; }
+		.nav-links { display: flex; gap: 32px; pointer-events: auto; }
+		.nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--color-body); text-decoration: none; transition: color 0.3s; font-weight: 500; }
+		.nav-links a:hover { color: var(--color-accent); }
+		.progress-bar { position: fixed; top: 0; left: 0; height: 2px; background: var(--color-accent); z-index: 200; width: 0; transition: width 0.1s linear; box-shadow: 0 0 10px var(--color-accent); }
+		
+		/* Reveal classes */
+		.revealed { opacity: 1 !important; transform: translateY(0) !important; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+		.delay-1 { transition-delay: 0.1s !important; }
+		.delay-2 { transition-delay: 0.25s !important; }
+		.delay-3 { transition-delay: 0.4s !important; }
+		.delay-4 { transition-delay: 0.55s !important; }
+
+		/* Mobile overlay */
+		.nav-mobile-overlay { position: fixed; top: 0; right: 0; width: 100%; height: 100vh; background: rgba(2, 4, 10, 0.95); backdrop-filter: blur(24px); z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s; pointer-events: none; }
+		.nav-mobile-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+		.nav-mobile-overlay a { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--color-body); text-decoration: none; font-weight: 500; opacity: 0; transform: translateY(10px); transition: color 0.3s, transform 0.3s; }
+		.nav-mobile-overlay.open a { opacity: 1; transform: translateY(0); }
+		.nav-hamburger { display: none; pointer-events: auto; width: 40px; height: 40px; background: rgba(2, 6, 23, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(79, 209, 197, 0.2); border-radius: 4px; cursor: pointer; position: relative; }
+		.nav-hamburger span { position: absolute; left: 50%; transform: translateX(-50%); width: 18px; height: 1.5px; background: var(--color-body); transition: transform 0.3s, opacity 0.3s; }
+		.nav-hamburger span:nth-child(1) { top: 12px; } .nav-hamburger span:nth-child(2) { top: 19px; } .nav-hamburger span:nth-child(3) { top: 26px; }
+		.nav-hamburger.open span:nth-child(1) { transform: translateX(-50%) translateY(7px) rotate(45deg); }
+		.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+		.nav-hamburger.open span:nth-child(3) { transform: translateX(-50%) translateY(-7px) rotate(-45deg); }
+
+		@media (max-width: 768px) { .nav-links { display: none; } .nav-hamburger { display: block; } .nav-float { padding: 0 24px; } }
+
+		/* Settings panel */
+		.settings-gear { position: fixed; bottom: 20px; right: 20px; z-index: 200; width: 36px; height: 36px; border-radius: 4px; background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(79, 209, 197, 0.2); cursor: pointer; display: flex; align-items: center; justify-content: center; pointer-events: auto; opacity: 0.5; transition: all 0.3s; }
+		.settings-gear:hover { opacity: 1; border-color: rgba(0, 229, 255, 0.5); transform: rotate(45deg); }
+		.settings-gear svg { width: 16px; height: 16px; fill: none; stroke: var(--color-accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+		
+		.settings-panel { position: fixed; top: 50%; right: 24px; transform: translateY(-50%) translateX(12px) scale(0.95); width: 340px; max-height: 85vh; overflow-y: auto; background: rgba(2, 4, 10, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(79, 209, 197, 0.15); border-radius: 8px; padding: 24px 22px; z-index: 300; pointer-events: auto; opacity: 0; visibility: hidden; transition: all 0.3s; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+		.settings-panel.open { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); visibility: visible; }
+		.settings-panel::-webkit-scrollbar { width: 4px; } .settings-panel::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 2px; }
+
+		.sp-section { margin-bottom: 24px; }
+		.sp-section-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--color-label); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid rgba(79, 209, 197, 0.1); }
+		.sp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+		.sp-label { font-size: 11px; color: var(--color-body); }
+		.sp-val { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--color-accent); min-width: 32px; text-align: right; }
+		.sp-slider { width: 100%; margin-bottom: 12px; -webkit-appearance: none; appearance: none; height: 2px; background: rgba(79, 209, 197, 0.2); outline: none; }
+		.sp-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); cursor: pointer; box-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
+	</style>
+
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "https://unpkg.com/three@0.183.0/build/three.webgpu.js",
+				"three/webgpu": "https://unpkg.com/three@0.183.0/build/three.webgpu.js",
+				"three/tsl": "https://unpkg.com/three@0.183.0/build/three.tsl.js",
+				"three/addons/": "https://unpkg.com/three@0.183.0/examples/jsm/"
+			}
+		}
+	</script>
+</head>
+<body>
+	<div class="progress-bar" id="progressBar"></div>
+
+	<nav class="nav-float" id="navFloat">
+		<div class="nav-logo">AASmartSystem</div>
+		<div class="nav-links">
+			<a href="javascript:void(0)" data-nav="1">Approach</a>
+			<a href="javascript:void(0)" data-nav="2">Capabilities</a>
+			<a href="javascript:void(0)" data-nav="3">Metrics</a>
+			<a href="javascript:void(0)" data-nav="5">Engage</a>
+		</div>
+		<button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+			<span></span><span></span><span></span>
+		</button>
+	</nav>
+
+	<div class="nav-mobile-overlay" id="navMobileOverlay">
+		<a href="javascript:void(0)" data-nav-mobile="1">Approach</a>
+		<a href="javascript:void(0)" data-nav-mobile="2">Capabilities</a>
+		<a href="javascript:void(0)" data-nav-mobile="3">Metrics</a>
+		<a href="javascript:void(0)" data-nav-mobile="5">Engage</a>
+	</div>
+
+	<button class="settings-gear" id="settingsGear" aria-label="Settings">
+		<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+	</button>
+	<div class="settings-panel" id="settingsPanel"></div>
+
+	<div id="scroll-container">
+		<section class="section hero" id="heroSection" data-stage="0">
+			<span class="hero-tag" data-reveal data-delay="1">System / Initiated</span>
+			<h1 data-reveal data-delay="2">Intelligent<br><em>Orchestration</em></h1>
+			<p class="hero-sub" data-reveal data-delay="3">Transforming complex business logic into autonomous, self-optimizing networks powered by AI and BPMN mapping.</p>
+
+			<div class="scroll-hint" data-reveal data-delay="4">
+				<span>Initialize</span>
+				<div class="scroll-line"></div>
+			</div>
+		</section>
+
+		<section class="section manifesto" data-stage="1">
+			<span class="manifesto-label" data-reveal>The Paradigm Shift</span>
+			<h2 data-reveal data-delay="1">Visual process mapping combined with <em>autonomous AI agents</em> creates an unstoppable framework for operational efficiency and scale.</h2>
+		</section>
+
+		<section class="section pillars" data-stage="2">
+			<div class="pillars-header" data-reveal>
+				<span>Core Architectures</span>
+			</div>
+			<div class="pillar-grid">
+				<div class="pillar-card" data-reveal data-delay="1">
+					<div class="pillar-num">SYS.01</div>
+					<h3>Process Discovery</h3>
+					<p>Deep-diving algorithms that map your existing workflows, identifying bottlenecks and uncovering high-value automation opportunities automatically.</p>
+				</div>
+				<div class="pillar-card" data-reveal data-delay="2">
+					<div class="pillar-num">SYS.02</div>
+					<h3>AI Automation</h3>
+					<p>Deploy specialized, context-aware AI agents that execute complex tasks, bridging legacy systems with next-generation intelligence seamlessly.</p>
+				</div>
+				<div class="pillar-card" data-reveal data-delay="3">
+					<div class="pillar-num">SYS.03</div>
+					<h3>BPMN Orchestration</h3>
+					<p>Standardized, visual flow logic that connects human operators and autonomous systems into a single, unified operational nervous system.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="section stats-section" data-stage="3">
+			<span class="stats-label" data-reveal>Network Telemetry</span>
+			<div class="stats-grid">
+				<div class="stat-item" data-reveal data-delay="1">
+					<div class="stat-num">4.2M</div>
+					<div class="stat-unit">Tasks Automated</div>
+				</div>
+				<div class="stat-item" data-reveal data-delay="2">
+					<div class="stat-num">99.9%</div>
+					<div class="stat-unit">Execution Uptime</div>
+				</div>
+				<div class="stat-item" data-reveal data-delay="3">
+					<div class="stat-num">350+</div>
+					<div class="stat-unit">Systems Integrated</div>
+				</div>
+				<div class="stat-item" data-reveal data-delay="4">
+					<div class="stat-num">65%</div>
+					<div class="stat-unit">Average ROI Increase</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="section quote-section" data-stage="4">
+			<blockquote data-reveal>"The future belongs to organizations that can translate chaos into structured, autonomous workflows."</blockquote>
+			<span class="quote-attr" data-reveal data-delay="1">— AASmartSystem Architecture</span>
+		</section>
+
+		<section class="section cta-section" data-stage="5">
+			<h2 data-reveal>Map Your<br><em>Future State</em></h2>
+			<p class="cta-sub" data-reveal data-delay="1">Initiate a pilot to discover how AI and BPMN orchestration can transform your operational efficiency.</p>
+			<a href="javascript:void(0)" class="cta-btn" data-reveal data-delay="2">Initialize Pilot Sequence</a>
+		</section>
+
+		<section class="section footer" data-stage="6">
+		</section>
+	</div>
+
+	<footer class="site-footer">
+		<div class="site-footer-inner">
+			<div class="sf-brand">
+				<div class="sf-brand-name">AASmartSystem</div>
+				<p class="sf-brand-desc">Cutting-edge solutions specializing in AI Automation, AI agents, and Business Process Mapping.</p>
+			</div>
+			<div class="sf-col">
+				<div class="sf-col-title">Platform</div>
+				<a href="javascript:void(0)">Orchestration Engine</a>
+				<a href="javascript:void(0)">Agent Network</a>
+				<a href="javascript:void(0)">Process Analytics</a>
+				<a href="javascript:void(0)">Security</a>
+			</div>
+			<div class="sf-col">
+				<div class="sf-col-title">Developers</div>
+				<a href="javascript:void(0)">API Reference</a>
+				<a href="javascript:void(0)">Documentation</a>
+				<a href="javascript:void(0)">System Status</a>
+				<a href="javascript:void(0)">Integrations</a>
+			</div>
+			<div class="sf-col">
+				<div class="sf-col-title">Company</div>
+				<a href="javascript:void(0)">About Us</a>
+				<a href="javascript:void(0)">Contact</a>
+				<a href="javascript:void(0)">Careers</a>
+				<a href="javascript:void(0)">Legal</a>
+			</div>
+		</div>
+		<div class="sf-bottom">
+			<span class="sf-copy">© 2026 AASmartSystem. All rights reserved.</span>
+			<div class="sf-socials">
+				<a href="javascript:void(0)">LinkedIn</a>
+				<a href="javascript:void(0)">Twitter</a>
+				<a href="javascript:void(0)">GitHub</a>
+			</div>
+		</div>
+	</footer>
+
+	<script type="module">
+		import * as THREE from 'three/webgpu';
+		import {
+			Fn, uniform, float, vec3, instancedArray, instanceIndex,
+			positionWorld, sin, cos, pow, smoothstep, mix,
+			sqrt, select, hash, time, deltaTime, PI,
+			pass, mrt, output, transformedNormalView, positionGeometry, normalGeometry
+		} from 'three/tsl';
+		import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
+
+		// ─── Constants ─────────────────────────────────────────────────────
+		const NODE_COUNT = 3000;
+		const FIELD_SIZE = 40.0;
+		const BACKGROUND_HEX = '#02040a';
+
+		// ─── Scene & Engine ────────────────────────────────────────────────
+		const scene = new THREE.Scene();
+		scene.background = new THREE.Color(BACKGROUND_HEX);
+		scene.fog = new THREE.FogExp2(BACKGROUND_HEX, 0.04);
+
+		const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+		camera.position.set(0, 10, 20);
+		camera.lookAt(0, 0, 0);
+
+		const renderer = new THREE.WebGPURenderer({ antialias: true });
+		const isMobile = window.innerWidth < 768;
+		const maxDPR = window.innerWidth < 1200 ? 1.5 : Math.min(devicePixelRatio, 2);
+		renderer.setPixelRatio(maxDPR);
+		renderer.setSize(innerWidth, innerHeight);
+		renderer.toneMapping = THREE.ACESFilmicToneMapping;
+		renderer.toneMappingExposure = 1.2;
+		document.body.appendChild(renderer.domElement);
+		await renderer.init();
+
+		// ─── Data Buffers ──────────────────────────────────────────────────
+		const nodeBase = instancedArray(NODE_COUNT, 'vec4'); // original pos + scale
+		const nodeCurr = instancedArray(NODE_COUNT, 'vec4'); // current pos + scale
+		const nodeRot = instancedArray(NODE_COUNT, 'vec4');  // rotations + phase
+
+		// ─── Uniforms ──────────────────────────────────────────────────────
+		const mouseWorld = uniform(new THREE.Vector3(99999, 0, 99999));
+		const mouseRadius = uniform(8.0);
+		const mouseStrength = uniform(6.0);
+		
+		const flowSpeed = uniform(0.5);
+		const nodeDensity = uniform(1.0);
+		const connectionDistance = uniform(4.0); // Visual grouping
+		
+		const fogStart = uniform(10.0);
+		const fogEnd = uniform(30.0);
+		const fogIntensity = uniform(1.0);
+		const fogColor = uniform(new THREE.Color(BACKGROUND_HEX));
+
+		const nodeBaseColor = uniform(new THREE.Color('#002233'));
+		const nodeEmitColor = uniform(new THREE.Color('#00e5ff'));
+		const nodeEmitPower = uniform(2.5);
+
+		// DoF
+		const focusDistanceU = uniform(25.0);
+		const focalLengthU = uniform(12.0);
+		const bokehScaleU = uniform(15.0);
+		let dofEnabled = true;
+
+		// ─── Compute Init ──────────────────────────────────────────────────
+		// Simple noise fn since mx_noise_float isn't natively exported for 3D easily without setup
+		const pseudoNoise = Fn(([vec]) => {
+			// A cheap hacky spatial noise
+			return sin(vec.x.mul(0.5)).mul(sin(vec.y.mul(0.5))).mul(sin(vec.z.mul(0.5)));
+		});
+
+		const computeInit = Fn(() => {
+			const base = nodeBase.element(instanceIndex);
+			const curr = nodeCurr.element(instanceIndex);
+			const rot = nodeRot.element(instanceIndex);
+			
+			// Form a structured 3D grid
+			const dim = float(15.0); // 15x15x15 ~ 3375
+			const idx = instanceIndex.toFloat();
+			const cx = idx.mod(dim);
+			const cy = idx.div(dim).floor().mod(dim);
+			const cz = idx.div(dim.mul(dim)).floor();
+			
+			const spacing = float(2.5);
+			const offset = dim.mul(spacing).mul(0.5);
+			
+			const wx = cx.mul(spacing).sub(offset);
+			const wy = cy.mul(spacing).sub(offset).add(8.0);
+			const wz = cz.mul(spacing).sub(offset);
+			
+			// Add structural jitter
+			const jx = hash(idx).sub(0.5).mul(1.5);
+			const jy = hash(idx.add(1)).sub(0.5).mul(1.5);
+			const jz = hash(idx.add(2)).sub(0.5).mul(1.5);
+			
+			const finalX = wx.add(jx);
+			const finalY = wy.add(jy);
+			const finalZ = wz.add(jz);
+			
+			// Hide some nodes to make pathways (density)
+			const structuralNoise = pseudoNoise(vec3(finalX, finalY, finalZ));
+			const visible = smoothstep(float(-0.1), float(0.1), structuralNoise.add(hash(idx).mul(0.5)));
+			const scale = hash(idx.add(3)).mul(0.5).add(0.3).mul(visible);
+			
+			base.x.assign(finalX);
+			base.y.assign(finalY);
+			base.z.assign(finalZ);
+			base.w.assign(scale);
+			
+			curr.assign(base);
+			
+			rot.x.assign(hash(idx.add(4)).mul(PI.mul(2)));
+			rot.y.assign(hash(idx.add(5)).mul(PI.mul(2)));
+			rot.z.assign(hash(idx.add(6)).mul(PI.mul(2)));
+			rot.w.assign(hash(idx.add(7)).mul(PI.mul(2)));
+		})().compute(NODE_COUNT);
+
+		// ─── Compute Update ────────────────────────────────────────────────
+		const computeUpdate = Fn(() => {
+			const base = nodeBase.element(instanceIndex);
+			const curr = nodeCurr.element(instanceIndex);
+			const rot = nodeRot.element(instanceIndex);
+			
+			// Slow rotation
+			rot.x.addAssign(deltaTime.mul(0.2).mul(hash(instanceIndex).mul(2).sub(1)));
+			rot.y.addAssign(deltaTime.mul(0.3).mul(hash(instanceIndex.add(1)).mul(2).sub(1)));
+			
+			// Flow drift (nodes moving along data paths)
+			const flow = sin(time.mul(flowSpeed).add(base.x.mul(0.5)).add(base.z.mul(0.5)));
+			const driftY = flow.mul(1.5);
+			
+			// Mouse interaction (repel)
+			const dx = curr.x.sub(mouseWorld.x);
+			const dy = curr.y.sub(mouseWorld.y);
+			const dz = curr.z.sub(mouseWorld.z);
+			const dist = sqrt(dx.mul(dx).add(dy.mul(dy)).add(dz.mul(dz))).add(0.001);
+			
+			const falloff = float(1).sub(dist.div(mouseRadius).saturate());
+			const force = falloff.mul(falloff).mul(mouseStrength);
+			
+			const targetX = base.x.add( dx.div(dist).mul(force) );
+			const targetY = base.y.add( dy.div(dist).mul(force) );
+			const targetZ = base.z.add( dz.div(dist).mul(force) );
+			
+			// Final target position
+			const finalTargetX = targetX;
+			const finalTargetY = targetY.add(driftY);
+			const finalTargetZ = targetZ;
+			
+			// Spring back
+			const spring = deltaTime.mul(4.0).saturate();
+			curr.x.assign(mix(curr.x, finalTargetX, spring));
+			curr.y.assign(mix(curr.y, finalTargetY, spring));
+			curr.z.assign(mix(curr.z, finalTargetZ, spring));
+			
+			// Update scale based on density
+			const baseScale = base.w;
+			const densityMask = select(hash(instanceIndex.add(99)).lessThan(nodeDensity), float(1), float(0));
+			curr.w.assign(baseScale.mul(densityMask));
+		})().compute(NODE_COUNT);
+
+		// ─── Node Geometry & Material ──────────────────────────────────────
+		// Diamond/Octahedron shape
+		const nodeGeo = new THREE.OctahedronGeometry(0.6, 0);
+		
+		const nodeMat = new THREE.MeshStandardNodeMaterial({ 
+			roughness: 0.1, 
+			metalness: 0.9,
+			fog: true,
+			transparent: true
+		});
+
+		nodeMat.positionNode = Fn(() => {
+			const curr = nodeCurr.element(instanceIndex);
+			const rot = nodeRot.element(instanceIndex);
+			
+			// Scale
+			const pos = positionGeometry.mul(curr.w);
+			
+			// Rotate Y
+			const cY = cos(rot.y), sY = sin(rot.y);
+			const rx1 = pos.x.mul(cY).add(pos.z.mul(sY));
+			const rz1 = pos.z.mul(cY).sub(pos.x.mul(sY));
+			
+			// Rotate X
+			const cX = cos(rot.x), sX = sin(rot.x);
+			const ry2 = pos.y.mul(cX).sub(rz1.mul(sX));
+			const rz2 = pos.y.mul(sX).add(rz1.mul(cX));
+			
+			return vec3(rx1.add(curr.x), ry2.add(curr.y), rz2.add(curr.z));
+		})();
+
+		nodeMat.colorNode = nodeBaseColor;
+		
+		// Pulse effect for emissive
+		nodeMat.emissiveNode = Fn(() => {
+			const curr = nodeCurr.element(instanceIndex);
+			const dist = sqrt(curr.x.mul(curr.x).add(curr.y.mul(curr.y)).add(curr.z.mul(curr.z)));
+			// Data pulses flowing through network
+			const pulse = sin(dist.mul(0.5).sub(time.mul(flowSpeed.mul(3.0)))).mul(0.5).add(0.5);
+			const powPulse = pow(pulse, 4.0);
+			return mix(nodeBaseColor, nodeEmitColor, powPulse).mul(nodeEmitPower);
+		})();
+
+		const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, NODE_COUNT);
+		nodes.frustumCulled = false;
+		scene.add(nodes);
+		
+		const dummy = new THREE.Object3D();
+		for (let i = 0; i < NODE_COUNT; i++) nodes.setMatrixAt(i, dummy.matrix);
+		nodes.instanceMatrix.needsUpdate = true;
+
+		// ─── Lighting ──────────────────────────────────────────────────────
+		scene.add(new THREE.AmbientLight(0xffffff, 0.2));
+		const dirLight = new THREE.DirectionalLight(0x00e5ff, 2.0);
+		dirLight.position.set(10, 20, 10);
+		scene.add(dirLight);
+		
+		const blueLight = new THREE.PointLight(0x0055ff, 100, 50);
+		blueLight.position.set(-10, 5, -10);
+		scene.add(blueLight);
+
+		// ─── Post Processing (DoF) ─────────────────────────────────────────
+		const postProcessing = new THREE.RenderPipeline(renderer);
+		const scenePass = pass(scene, camera);
+		scenePass.setMRT(mrt({ output: output, normal: transformedNormalView }));
+		const sceneColor = scenePass.getTextureNode('output');
+		const sceneViewZ = scenePass.getViewZNode();
+		const dofOutput = dof(sceneColor, sceneViewZ, focusDistanceU, focalLengthU, bokehScaleU);
+
+		postProcessing.outputNode = isMobile ? sceneColor : dofOutput;
+		if (isMobile) dofEnabled = false;
+
+		function rebuildPipeline() {
+			postProcessing.outputNode = dofEnabled ? dofOutput : sceneColor;
+			postProcessing.needsUpdate = true;
+		}
+
+		// ─── Mouse ─────────────────────────────────────────────────────────
+		const raycaster = new THREE.Raycaster();
+		const mouseNDC = new THREE.Vector2();
+		const intersectPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -8);
+		const hitPoint = new THREE.Vector3();
+		let mouseFocusDist = 25.0;
+
+		window.addEventListener('mousemove', (e) => {
+			mouseNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+			raycaster.setFromCamera(mouseNDC, camera);
+			if (raycaster.ray.intersectPlane(intersectPlane, hitPoint)) {
+				mouseWorld.value.copy(hitPoint);
+				mouseFocusDist = camera.position.distanceTo(hitPoint);
+			}
+		});
+		window.addEventListener('mouseleave', () => mouseWorld.value.set(99999, 0, 99999));
+
+		let resizeTimeout;
+		window.addEventListener('resize', () => {
+			clearTimeout(resizeTimeout);
+			resizeTimeout = setTimeout(() => {
+				camera.aspect = innerWidth / innerHeight;
+				camera.updateProjectionMatrix();
+				const dpr = window.innerWidth < 1200 ? 1.5 : Math.min(devicePixelRatio, 2);
+				renderer.setPixelRatio(dpr);
+				renderer.setSize(innerWidth, innerHeight);
+			}, 100);
+		});
+
+		// ─── Settings Panel (keyboard S) ───────────────────────────────────
+		// We define stageParams matching the new network logic.
+		const cameraPath = [
+			[0.00,  0.0, 10.0, 25.0,  0.0,  5.0,  0.0, 25.0, 1, 1, 12.0, 15.0, 5.0, 1.0, 40.0],  // Hero
+			[0.14, -8.0,  5.0, 18.0,  2.0,  5.0,  0.0, 18.0, 1, 1, 10.0, 12.0, 5.0, 1.0, 30.0],  // Manifesto
+			[0.28,  8.0, 12.0, 12.0, -2.0,  2.0,  0.0, 15.0, 1, 1,  8.0, 10.0, 5.0, 1.0, 20.0],  // Pillars
+			[0.43,-10.0,  8.0, 15.0,  0.0,  8.0, -5.0, 12.0, 1, 1,  8.0, 12.0, 5.0, 1.0, 20.0],  // Stats
+			[0.57,  0.0,  2.0, 10.0,  0.0, 12.0,  0.0,  8.0, 1, 1,  6.0, 16.0, 5.0, 1.0, 15.0],  // Quote
+			[0.78,  5.0, 18.0,  5.0,  0.0,  0.0,  0.0, 20.0, 1, 0, 15.0, 20.0, 5.0, 1.0, 30.0],  // CTA
+			[1.00,  0.0, 25.0,  0.0,  0.0,  0.0,  0.0, 25.0, 1, 1, 18.0,  5.0, 5.0, 1.0, 40.0],  // Footer
+		];
+
+		const stageNames = ['Hero', 'Manifesto', 'Pillars', 'Stats', 'Quote', 'CTA', 'Footer'];
+		
+		const stageParamDefs = {
+			flowSpeed: { u: flowSpeed, def: 0.5, min: 0.0, max: 2.0, step: 0.1, label: 'Flow Speed', group: 'Network' },
+			nodeDensity: { u: nodeDensity, def: 1.0, min: 0.0, max: 1.0, step: 0.05, label: 'Density', group: 'Network' },
+			mouseRadius: { u: mouseRadius, def: 8.0, min: 1.0, max: 20.0, step: 0.5, label: 'Mouse Rad', group: 'Interaction' },
+			mouseStrength: { u: mouseStrength, def: 6.0, min: 0.0, max: 15.0, step: 0.5, label: 'Mouse Str', group: 'Interaction' },
+			emitPower: { u: nodeEmitPower, def: 2.5, min: 0.0, max: 10.0, step: 0.5, label: 'Glow Power', group: 'Rendering' },
+		};
+
+		const stageParamKeys = Object.keys(stageParamDefs);
+		const stageParams = cameraPath.map(() => {
+			const p = {};
+			stageParamKeys.forEach(k => p[k] = stageParamDefs[k].def);
+			return p;
+		});
+
+		// Build Settings
+		const settingsPanel = document.getElementById('settingsPanel');
+		const settingsGear = document.getElementById('settingsGear');
+		let settingsOpen = false;
+
+		settingsGear.addEventListener('click', () => {
+			settingsOpen = !settingsOpen;
+			settingsPanel.classList.toggle('open', settingsOpen);
+			settingsGear.style.transform = settingsOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+		});
+
+		let html = `<div class="sp-section"><div class="sp-section-title">Network Settings</div>`;
+		stageParamKeys.forEach(k => {
+			const d = stageParamDefs[k];
+			html += `<div class="sp-row"><span class="sp-label">${d.label}</span><span class="sp-val" id="val_${k}">${d.def.toFixed(1)}</span></div>`;
+			html += `<input type="range" class="sp-slider" id="slider_${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.def}">`;
+		});
+		html += `</div>`;
+		settingsPanel.innerHTML = html;
+
+		stageParamKeys.forEach(k => {
+			const slider = document.getElementById(`slider_${k}`);
+			const val = document.getElementById(`val_${k}`);
+			slider.addEventListener('input', () => {
+				const v = parseFloat(slider.value);
+				val.textContent = v.toFixed(1);
+				stageParamDefs[k].u.value = v;
+				// Sync all stages
+				stageParams.forEach(sp => sp[k] = v);
+			});
+		});
+
+		// ─── Scroll-Driven Logic ───────────────────────────────────────────
+		function lerpCam(scrollT) {
+			let i = 0;
+			for (let j = 1; j < cameraPath.length; j++) {
+				if (cameraPath[j][0] >= scrollT) { i = j - 1; break; }
+				if (j === cameraPath.length - 1) i = j - 1;
+			}
+			const a = cameraPath[i], b = cameraPath[Math.min(i + 1, cameraPath.length - 1)];
+			const range = b[0] - a[0];
+			const t = range > 0 ? Math.max(0, Math.min(1, (scrollT - a[0]) / range)) : 0;
+			const ease = t * t * (3 - 2 * t);
+
+			const pA = stageParams[i], pB = stageParams[Math.min(i + 1, cameraPath.length - 1)];
+			const lp = {};
+			stageParamKeys.forEach(k => lp[k] = pA[k] + (pB[k] - pA[k]) * ease);
+
+			return {
+				px: a[1] + (b[1] - a[1]) * ease, py: a[2] + (b[2] - a[2]) * ease, pz: a[3] + (b[3] - a[3]) * ease,
+				lx: a[4] + (b[4] - a[4]) * ease, ly: a[5] + (b[5] - a[5]) * ease, lz: a[6] + (b[6] - a[6]) * ease,
+				fd: a[7] + (b[7] - a[7]) * ease, af: a[8] + (b[8] - a[8]) * ease, dofOn: a[9] + (b[9] - a[9]) * ease,
+				fl: a[10] + (b[10] - a[10]) * ease, bk: a[11] + (b[11] - a[11]) * ease,
+				afSpd: a[12] + (b[12] - a[12]) * ease, afMin: a[13] + (b[13] - a[13]) * ease, afMax: a[14] + (b[14] - a[14]) * ease,
+				params: lp
+			};
+		}
+
+		let currentScrollT = 0, targetScrollT = 0;
+		function getScrollProgress() {
+			const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+			return scrollable > 0 ? Math.min(1, Math.max(0, window.pageYOffset / scrollable)) : 0;
+		}
+
+		function syncCameraPathToDOM() {
+			const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+			if (scrollable <= 0) return;
+			cameraPath.forEach((kf, i) => {
+				const section = document.querySelector(`.section[data-stage="${i}"]`);
+				if (section) kf[0] = Math.min(1, Math.max(0, section.offsetTop / scrollable));
+			});
+			cameraPath[cameraPath.length - 1][0] = 1.0;
+		}
+
+		syncCameraPathToDOM();
+		window.addEventListener('resize', () => setTimeout(syncCameraPathToDOM, 100));
+		window.addEventListener('load', () => setTimeout(syncCameraPathToDOM, 200));
+
+		let _scrollDirty = false;
+		window.addEventListener('scroll', () => _scrollDirty = true, { passive: true });
+
+		// ─── Reveal Logic ──────────────────────────────────────────────────
+		const revealObserver = new IntersectionObserver((entries) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					entry.target.classList.add('revealed', `delay-${entry.target.dataset.delay || '0'}`);
+					revealObserver.unobserve(entry.target);
+				}
+			});
+		}, { threshold: 0.1, rootMargin: '0px 0px -15% 0px' });
+		document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+		setTimeout(() => {
+			const hint = document.querySelector('.scroll-hint');
+			if (hint && !hint.classList.contains('revealed')) hint.classList.add('revealed', 'delay-4');
+		}, 800);
+
+		// ─── Navigation ────────────────────────────────────────────────────
+		document.querySelectorAll('[data-nav]').forEach(link => {
+			link.addEventListener('click', (e) => {
+				e.preventDefault();
+				const section = document.querySelector(`.section[data-stage="${link.dataset.nav}"]`);
+				if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			});
+		});
+
+		const navHamburger = document.getElementById('navHamburger');
+		const navMobileOverlay = document.getElementById('navMobileOverlay');
+		navHamburger.addEventListener('click', () => {
+			navHamburger.classList.toggle('open');
+			navMobileOverlay.classList.toggle('open');
+		});
+		document.querySelectorAll('[data-nav-mobile]').forEach(link => {
+			link.addEventListener('click', (e) => {
+				e.preventDefault();
+				navHamburger.classList.remove('open');
+				navMobileOverlay.classList.remove('open');
+				const section = document.querySelector(`.section[data-stage="${link.dataset.navMobile}"]`);
+				if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			});
+		});
+
+		// ─── Animation Loop ────────────────────────────────────────────────
+		await renderer.computeAsync(computeInit);
+
+		renderer.domElement.style.opacity = '0';
+		renderer.domElement.style.transition = 'opacity 0.6s ease';
+		for (let i = 0; i < 3; i++) {
+			renderer.compute(computeUpdate);
+			postProcessing.render();
+			await new Promise(r => requestAnimationFrame(r));
+		}
+		renderer.domElement.style.opacity = '1';
+
+		const clock = new THREE.Clock();
+		const lookTarget = new THREE.Vector3();
+		const navFloat = document.getElementById('navFloat');
+		const progressBar = document.getElementById('progressBar');
+		let autoFocusSmoothed = 25.0;
+
+		function animate() {
+			const dt = Math.min(clock.getDelta(), 0.05);
+			if (_scrollDirty) { targetScrollT = getScrollProgress(); _scrollDirty = false; }
+			currentScrollT += (targetScrollT - currentScrollT) * Math.min(1, dt * 6);
+
+			const cam = lerpCam(currentScrollT);
+			camera.position.set(cam.px, cam.py, cam.pz);
+			lookTarget.set(cam.lx, cam.ly, cam.lz);
+			camera.lookAt(lookTarget);
+
+			progressBar.style.width = (currentScrollT * 100) + '%';
+			navFloat.classList.toggle('visible', currentScrollT > 0.08);
+
+			if (cam.params) {
+				flowSpeed.value = cam.params.flowSpeed;
+				nodeDensity.value = cam.params.nodeDensity;
+				mouseRadius.value = cam.params.mouseRadius;
+				mouseStrength.value = cam.params.mouseStrength;
+				nodeEmitPower.value = cam.params.emitPower;
+			}
+
+			if (dofEnabled) {
+				const targetFocus = cam.af > 0.5 ? mouseFocusDist : cam.fd;
+				autoFocusSmoothed += (targetFocus - autoFocusSmoothed) * Math.min(1, dt * cam.afSpd);
+				focusDistanceU.value += (autoFocusSmoothed - focusDistanceU.value) * Math.min(1, dt * 8);
+				focalLengthU.value += (cam.fl - focalLengthU.value) * Math.min(1, dt * 6);
+				bokehScaleU.value += (cam.bk - bokehScaleU.value) * Math.min(1, dt * 6);
+			}
+
+			renderer.compute(computeUpdate);
+			postProcessing.render();
+		}
+		renderer.setAnimationLoop(animate);
+	</script>
+</body>
+</html>
